@@ -1,60 +1,30 @@
 #!/bin/sh
-# ==============================================================================
-# AtonOS Core Init Script (PID 1) Also does stuff to bridge and things i think
-# ==============================================================================
-
-# 1. Mount essential virtual kernel filesystems
 mount -t proc proc /proc
 mount -t sysfs sysfs /sys
 mount -t devtmpfs devtmpfs /dev
+mkdir -p /etc/aton
 
-# Create device folders for terminals and shared memory
-mkdir -p /dev/pts /dev/shm /run /tmp
-mount -t devpts devpts /dev/pts
-mount -t tmpfs tmpfs /run
-mount -t tmpfs tmpfs /tmp
-
-# 2. Silence noisy kernel logs on screen so boot looks clean
-echo "1 4 1 7" > /proc/sys/kernel/printk
-clear
-
-# 3. Display AtonOS Boot Banner
-ARCH=$(uname -m)
-KERNEL=$(uname -r)
-echo "========================================="
-echo "  AtonOS Booting..."
-echo "  Kernel: $KERNEL | Arch: $ARCH"
-echo "========================================="
-
-# 4. Mount the main system root partition as Read-Write
-mount -o remount,rw /
-
-# 5. Load hardware drivers & set hostname
-hostname atonos
-echo "[OK] Mounting system filesystems..."
-mount -a 2>/dev/null
-
-# Trigger udev / mdev to detect storage, GPU, Wi-Fi, and USB devices
-if command -v mdev >/dev/null 2>&1; then
-    echo /sbin/mdev > /proc/sys/kernel/hotplug
-    mdev -s
+# Immediate recovery override if kernel flag is present
+if grep -q "aton.recovery=1" /proc/cmdline; then
+    exec /sbin/aton-recovery
 fi
-echo "[OK] Hardware devices initialized."
 
-# 6. Bring up local networking (and DHCP if Ethernet/Wi-Fi is ready)
-ip link set lo up
-echo "[OK] Network loopback ready."
+echo "===================================================="
+echo "  ATON-OS BOOTING..."
+echo "  Press ANY KEY within 10 seconds for Normal Stereo XR"
+echo "  (No input will auto-launch Flatscreen Setup Mode)"
+echo "===================================================="
 
-# 7. Launch AtonOS Desktop / Store Environment (or fallback shell)
-echo "[OK] Starting AtonOS System Services..."
-if [ -x /usr/bin/atonos-session ]; then
-    # Launch your custom AtonOS UI / Display Manager
-    exec /usr/bin/atonos-session
-else
-    # Fallback interactive shell while developing
+# Wait 10 seconds for a single keypress (-t 10 -n 1)
+if read -t 10 -n 1 key; then
     echo ""
-    echo "Welcome to AtonOS Recovery/Dev Shell ($ARCH)"
-    while true; do
-        setsid cttyhack /bin/sh
-    done
+    echo "[Key detected] Booting Normal Rectangular Stereo XR..."
+    exec /usr/bin/aton-compositor
+else
+    echo ""
+    echo "[Timeout] Launching Flatscreen Setup Mode..."
+    echo "flatscreen_setup=1" > /etc/aton/display.conf
+    /usr/bin/aton-setup-ui
+    # Once user finishes Flatscreen Setup, hand off to Stereo XR
+    exec /usr/bin/aton-compositor
 fi
