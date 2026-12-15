@@ -6,3 +6,10 @@
 * **Licensing:** Aton-OS userspace software is source-visible under the **Aton-OS Commercial License** (see the [License](https://github.com/king-studios-official/Aton-OS?tab=License-1-ov-file#) tab). The bundled Linux kernel remains separately licensed under **GPLv2**.
 The OS underlying is Arch Linux
 it is modified
+there are 2 versions
+ANARCH ATONOS XR
+and ATOM ATONOS XR
+ATOM: Standalone headset arm .img's
+ANARCH: Pcvr X86 .iso's
+it does have a flatscreen mode on both
+making debugging modding (making modifications to the original product) and using it generally easy
