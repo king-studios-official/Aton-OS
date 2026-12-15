@@ -9,7 +9,9 @@ it is modified
 there are 2 versions
 ANARCH ATONOS XR
 and ATOM ATONOS XR
-ATOM: Standalone headset arm .img's
-ANARCH: Pcvr X86 .iso's
-it does have a flatscreen mode on both
-making debugging modding (making modifications to the original product) and using it generally easy
+
+* ATOM: Standalone headset arm .img's
+
+* ANARCH: Pcvr X86 .iso's
+# it does have a flatscreen mode on both
+# making debugging modding (making modifications to the original product) and using it generally easy
